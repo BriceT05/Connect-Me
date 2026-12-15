@@ -1,6 +1,6 @@
 # CONNECT-ME — Document d'architecture technique (TAD)
 
-**Version** 0.3 · **Date** 15 décembre 2026 · **Statut** proposition Web First en revue (CTO), arbitrages attendus du Product Owner
+**Version** 0.4 · **Date** 15 décembre 2026 · **Statut** proposition Web First consolidée, en revue (CTO) ; décisions D-005 à D-008 acceptées par le Product Owner
 
 ---
 
@@ -16,7 +16,18 @@
 
 **Stack conservée.** TypeScript ; Next.js (Web et admin) ; NestJS + Socket.IO + Redis ; Supabase (Auth, PostgreSQL, Storage) en région UE avec Prisma ; LiveKit pour les appels futurs ; Stripe pour Premium sur le Web. Une seule technologie est **ajoutée** : Cloudflare Turnstile, gratuit, contre les robots à l'inscription.
 
-**Corrections demandées par la revue CTO de la v0.2**
+**Décisions du PO confirmées pour la v0.4** : D-006 gouvernance des maquettes (Claude conçoit les écrans manquants dans Figma ; leur implémentation exige une validation), D-007 mise en relation guidée, D-008 positionnement **amitié internationale et échanges culturels**.
+
+**Réserves de la revue CTO de la v0.3 (traitées en v0.4)**
+
+| Réserve | Où | Résumé |
+|---|---|---|
+| A. Limites de RLS | §9.7 à §9.9 | Ce que `set_config('app.user_id', …, true)` protège et ne protège pas ; frontières de confiance ; tests d'isolation et d'autorisation |
+| B. Authentification Web | §8.2 à §8.6 | Architecture **BFF** étudiée : jetons gardés côté serveur, cookies `httpOnly`/`Secure`/`SameSite`, CSRF, XSS, sessions et révocation. **Proposition à valider par un spike** (P-025) |
+| C. Statuts des décisions | §2, §3.4, §22, journal | D-006 et D-007 confirmées par le PO, D-008 ajoutée, cohérence TAD / README / journal |
+| D. Budget | §18 | Cinq budgets séparés : développement, bêta, exploitation, modération et support, coûts variables par utilisateur. Les offres gratuites ne sont pas une garantie |
+
+**Corrections demandées par la revue CTO de la v0.2 (traitées en v0.3)**
 
 | Point | Où | Résumé |
 |---|---|---|
@@ -32,10 +43,10 @@
 
 | Catégorie | Contenu | Où |
 |---|---|---|
-| **Décisions acceptées** | D-001 à D-007 (dont D-005 Web First, D-006 aucun écran sans maquette validée, D-007 pas de mise en relation aléatoire) | §22 |
-| **Propositions** | P-001 à P-024 : stack, sécurité, PWA, modération, données, vérification d'âge, déploiement | §5 à §19, journal des décisions |
-| **Questions ouvertes** | Q-001 à Q-019 (certaines résolues ou remplacées) | §21 |
-| **Risques critiques** | R-01 protection des mineurs et contenus illicites · R-02 conformité DSA/RGPD · R-03 capacité de modération humaine · R-04 faille d'autorisation | §20 |
+| **Décisions acceptées** | D-001 à D-008 (dont D-005 Web First, D-006 gouvernance des maquettes, D-007 mise en relation guidée, D-008 amitié internationale) | §22 |
+| **Propositions** | P-001 à P-026 : stack, sécurité, BFF, PWA, modération, données, vérification d'âge, déploiement, tests d'isolation | §5 à §19, journal des décisions |
+| **Questions ouvertes** | Q-001 à Q-021 (certaines résolues ou remplacées) | §21 |
+| **Risques critiques** | R-01 protection des mineurs et contenus illicites · R-02 conformité DSA/RGPD · R-03 capacité de modération humaine · R-04 faille d'autorisation · R-13 compromission de l'API | §20 |
 | **Validation du PO requise** | Propositions P-xxx, questions §21, budget §18, calendrier §19 | §21, §23 |
 
 ---
@@ -47,12 +58,20 @@
 | 0.1 | 15/12/2026 | Première proposition d'architecture (mobile et Web) |
 | 0.2 | 15/12/2026 | Revue CTO : risques stores et trois scénarios, sécurité, LiveKit, modération, données, i18n, budget, conditions de démarrage |
 | 0.3 | 15/12/2026 | **Web First** (D-005) : périmètre MVP Web, PWA, déploiement Web, perspectives mobiles. Corrections CTO 1 à 7. Nouvelle vérification des sources officielles. Budget et calendrier révisés |
+| 0.4 | 15/12/2026 | Décisions D-006 à D-008 confirmées par le PO. Réserves CTO A à D : limites de RLS et frontières de confiance, architecture BFF, statuts des décisions, budget en cinq parties. Spécification des écrans Web (`docs/specifications/ecrans-web-mvp.md`) ; conception Figma bloquée par l'accès MCP (§3.5) |
+
+**Principaux changements de la v0.4**
+- **D-006 change de contenu** : le PO autorise Claude à concevoir directement dans Figma les écrans manquants ; la règle « aucun écran développé sans maquette validée » est conservée. D-003 est précisée en conséquence.
+- **D-008** fixe le positionnement : amitié internationale et échanges culturels. Q-012 est résolue ; le champ « intention » du profil devient une liste d'objectifs amicaux (§10.2).
+- **P-025** (BFF) remplace la recommandation provisoire de la v0.3, qui gardait les jetons dans le navigateur. **P-026** définit les tests d'isolation et d'autorisation.
+- **Correction** : la v0.3 présentait RLS comme une barrière contre les erreurs de l'API sans en dire les limites. RLS ne protège **pas** contre une compromission de l'API (§9.7).
+- La conception des écrans Web dans Figma **n'a pas pu être réalisée** : quota MCP épuisé et siège « View » sur le plan Figma Starter (§3.5).
 
 **Principaux changements depuis la v0.2**
 - Le mobile (Expo, RevenueCat, jalon TestFlight) passe de la V1 à la **phase 6**. P-002, P-007 et P-016 sont **reportées** et restent documentées.
 - **P-011 est remplacée par P-018** : le rôle `app_api` n'a plus `BYPASSRLS` ; la base applique RLS aux requêtes de l'API (§9).
 - Nouvelles propositions : PWA (P-017), politique de jetons LiveKit (P-019), preuves de signalement (P-020), organisation de la modération (P-021), exigences envers le prestataire d'âge (P-022), Turnstile (P-023), déploiement Web (P-024).
-- **Correction factuelle** : la v0.2 décrivait la session Web comme stockée en « cookies httpOnly ». Ce point n'est **pas vérifié** avec `@supabase/ssr` et sera tranché au spike de phase 0 (§8.2).
+- **Correction factuelle** : la v0.2 décrivait la session Web comme stockée en « cookies httpOnly ». Ce point n'est **pas vérifié** avec `@supabase/ssr`. La v0.4 propose une architecture BFF (§8.2), à valider au spike de phase 0.
 - **Correction factuelle** : les normes de protection de l'enfance de Google Play couvrent aussi la catégorie **« Social »**, pas seulement les rencontres et le chat aléatoire (§17).
 
 ---
@@ -88,9 +107,13 @@
 
 ### 2.3 Ce qui reste à arbitrer dans le scénario produit
 
-Le brief du PO fixe le matchmaking guidé, le consentement mutuel et l'absence d'aléatoire (D-007). Les éléments suivants **restent des propositions** :
-- le positionnement « amitié et échange » plutôt que « rencontre amoureuse » (Q-012) ;
-- la règle « texte d'abord, appels seulement sur demande acceptée » pour la phase 4 (P-015).
+Décisions du PO :
+- **D-007** : mise en relation **guidée**, jamais aléatoire. L'utilisateur découvre des profils compatibles, choisit, envoie une demande ; l'autre accepte ou refuse ; la conversation commence seulement après consentement mutuel.
+- **D-008** : CONNECT-ME est une plateforme internationale d'**amitié et d'échanges** entre personnes de pays et de cultures différents (rencontres amicales, échanges culturels, découverte des langues, conversations enrichissantes, amitiés durables). Ce n'est pas une plateforme de rencontres aléatoires ni principalement amoureuses.
+
+**Conséquences de D-008 sur le produit** (propositions) : la compatibilité s'appuie d'abord sur les langues parlées et apprises, les intérêts et les pays ; le profil ne propose pas d'objectif « rencontre amoureuse » ; les textes publics, l'onboarding et les règles de la communauté présentent l'amitié et l'échange culturel ; les règles de modération traitent la sollicitation sexuelle comme une infraction. Le positionnement ne retire aucune obligation de sécurité : un service où des adultes inconnus se parlent reste exposé aux mêmes risques (§11, §17).
+
+**Reste une proposition** : la règle « texte d'abord, appels seulement sur demande acceptée » pour la phase 4 (P-015).
 
 ---
 
@@ -98,7 +121,7 @@ Le brief du PO fixe le matchmaking guidé, le consentement mutuel et l'absence d
 
 ### 3.1 Maquette officielle
 
-Le fichier Figma (32 écrans **mobiles**) reste la **référence visuelle officielle**. Il n'est ni recréé ni modifié par l'équipe technique sans autorisation. Écrans existants :
+Le fichier Figma (32 écrans **mobiles**) reste la **référence visuelle officielle**. Organisation : pages « 01 · Mobile app » (écrans existants), « 02 · Web & administration » et « 03 · Design system ». Les écrans existants ne sont **ni supprimés ni modifiés** sans autorisation (D-003). Depuis D-006, Claude est autorisé à **ajouter** les écrans manquants dans ce fichier. Écrans existants :
 - **Accueil** : Splash, Onboarding ×3, Welcome.
 - **Compte** : Create account, Log in, Reset password, Profile setup.
 - **Cœur** : Home, Searching / Match found (texte, audio, vidéo), Text chat, Audio call, Video call.
@@ -108,7 +131,9 @@ Le fichier Figma (32 écrans **mobiles**) reste la **référence visuelle offici
 
 Le thème est sombre bleu-nuit, avec un accent violet-indigo et du rouge framboise pour la sécurité. Les variables Figma (tokens) **ne sont pas encore extraites** (C-05).
 
-### 3.2 Écrans Web manquants (à concevoir par le design, non par l'équipe technique)
+### 3.2 Écrans Web manquants (à concevoir dans Figma, D-006)
+
+La liste détaillée, organisée par parcours, priorité et taille d'écran (390, 768 et 1440 px), est dans la **spécification des écrans Web** : [`docs/specifications/ecrans-web-mvp.md`](../specifications/ecrans-web-mvp.md). Résumé :
 
 | Écran ou parcours | Pourquoi | Phase |
 |---|---|---|
@@ -132,15 +157,25 @@ Le thème est sombre bleu-nuit, avec un accent violet-indigo et du rouge framboi
 | Écran existant | Adaptation |
 |---|---|
 | Searching, Match found, « Next person » | **Retirés** (D-007). Remplacés par les propositions et la demande de contact |
+| Textes d'accueil et d'onboarding | Alignés sur D-008 : amitié, langues, cultures |
 | Home (choix Texte / Audio / Vidéo) | Le MVP propose le texte seulement ; audio et vidéo affichés « bientôt » ou masqués |
 | Audio call, Video call | Phase 4 ; à reprendre avec l'écran de pré-appel et le consentement (§13) |
 | Premium, Premium confirmed | Phase 5 ; tarifs Web (Stripe) à confirmer |
 | Barre d'onglets inférieure | Conservée sur smartphone, remplacée sur ordinateur |
 | Settings & security → Language | Conservé ; branché sur la synchronisation de langue (§14) |
 
-### 3.4 Règle de validation des maquettes (correction CTO 6)
+### 3.4 Gouvernance et validation des maquettes (D-006)
 
-**Décision acceptée D-006 : aucun écran n'est développé sans maquette validée.**
+**Décision acceptée D-006 (confirmée par le PO).** Claude est autorisé à concevoir directement dans le fichier Figma officiel les écrans qui manquent. Il doit :
+1. étudier les écrans existants ;
+2. comprendre le Design System ;
+3. réutiliser les composants et les conventions graphiques ;
+4. concevoir les nouveaux écrans dans la même identité visuelle ;
+5. ne jamais supprimer ni modifier les écrans existants sans autorisation ;
+6. vérifier la cohérence de ses créations ;
+7. présenter les nouveaux écrans au CTO et au PO pour validation.
+
+**Concevoir n'est pas valider** : une maquette créée par Claude n'est implémentée qu'après sa validation, selon la définition ci-dessous. Aucun écran n'est développé sans maquette validée.
 
 Une maquette est **validée** quand toutes ces conditions sont réunies :
 1. Elle existe dans le fichier Figma officiel, avec un lien vers le cadre (node).
@@ -157,6 +192,15 @@ Une maquette est **validée** quand toutes ces conditions sont réunies :
 - Les écrans purement techniques (page d'état, page d'erreur générique) peuvent utiliser les composants du Design System avec l'accord écrit du PO.
 
 **Cohérence avec la phase 0.** Par défaut, la phase 0 ne livre **aucun écran produit** : socle technique, authentification branchée, i18n, tokens, CI. Si le PO veut inclure en phase 0 le choix de langue ou les écrans de connexion, leurs maquettes Web doivent être **validées avant** leur implémentation (condition C-06).
+
+### 3.5 État de la conception Figma (15/12/2026)
+
+La conception des écrans Web dans Figma **n'a pas commencé**. Constat lors de la mission v0.4 :
+- le serveur MCP Figma a refusé les lectures du fichier : « tool call limit on the Starter plan » ;
+- le compte connecté a un siège **« View »** dans une équipe au plan **Starter** (outil `whoami`) ;
+- selon la documentation Figma consultée le 15/12/2026, les sièges View et Collab ont **20 appels par mois** sur tous les plans ; les sièges Full et Dev des plans payants ont 200 appels par jour (Professional). La page n'indique ni la date de remise à zéro ni le siège requis pour écrire.
+
+Aucun écran n'a été créé, modifié ou supprimé. Pour débloquer (décision du PO, Q-021) : un siège **Full** (ou Dev) sur un plan payant, ou une conception manuelle dans Figma. La spécification des écrans (`docs/specifications/ecrans-web-mvp.md`) est prête pour que la conception démarre dès l'accès rétabli.
 
 ---
 
@@ -179,9 +223,10 @@ Une maquette est **validée** quand toutes ces conditions sont réunies :
 ```
  Navigateurs (ordinateur, tablette, smartphone)
    │
-   ├── app.connect-me…  Web Next.js (PWA)   ──┐   Supabase Auth (identité, JWT ES256)
+   ├── app.connect-me…  Web Next.js (PWA+BFF)┐   Supabase Auth (identité, JWT ES256)
    └── admin.connect-me… Admin Next.js (MFA) ─┤
-                                              │  HTTPS (Bearer JWT) + WebSocket
+                                              │  HTTPS serveur à serveur (Bearer JWT)
+                                              │  + WebSocket (ticket à usage unique)
                                               ▼
                  ┌────────────────────────────────────────────────┐
                  │ API NestJS (Render, Francfort) : REST /v1 +    │
@@ -197,7 +242,7 @@ Une maquette est **validée** quand toutes ces conditions sont réunies :
  Plus tard (phase 6) : application mobile Expo → même API, même Auth
 ```
 
-| Domaine | Proposition | Statut v0.3 | Justification |
+| Domaine | Proposition | Statut v0.4 | Justification |
 |---|---|---|---|
 | Monorepo | Turborepo + pnpm (P-001) | Maintenue | `apps/web`, `apps/admin`, `apps/api`, packages partagés ; `apps/mobile` plus tard |
 | Web | **Next.js App Router + PWA** (P-003, P-017) | Renforcée | Rendu serveur pour les pages publiques, routage `/fr` `/en`, manifeste natif, service worker |
@@ -205,6 +250,7 @@ Une maquette est **validée** quand toutes ces conditions sont réunies :
 | UI | Composants React maison à partir des tokens Figma ; Tailwind CSS proposé pour les tokens | Nouvelle précision | Respect strict du Design System ; pas de kit d'interface imposé |
 | API | NestJS, monolithe modulaire, Socket.IO + adaptateur Redis (P-004) | Maintenue | WebSocket longue durée accepté par Render |
 | Identité | Supabase Auth (P-010) | Maintenue | E-mail, Google, Apple ; JWT asymétriques ; MFA |
+| Session Web | **BFF** Next.js : jetons gardés côté serveur, cookie de session `httpOnly` (P-025) | **Nouvelle**, à valider au spike | §8.2 |
 | Données | PostgreSQL Supabase (UE) + Prisma (P-005) | Maintenue | Avec le modèle de sécurité P-018 |
 | Sécurité base | Défense en profondeur RLS (P-018) | **Nouvelle**, remplace P-011 | §9 |
 | Fichiers | Supabase Storage, buckets privés, URL signées | Maintenue | Photos modérées avant publication |
@@ -271,7 +317,7 @@ infra/  docs/  .github/workflows/
 
 ### 6.4 Temps réel dans le navigateur
 
-Socket.IO authentifié par le jeton à la connexion, avec reconnexion automatique. Quand l'onglet repasse au premier plan, l'application se resynchronise par REST (messages manqués). Quand le jeton expire, le client le rafraîchit puis se reconnecte.
+Avec le BFF (§8.2), le navigateur n'a pas de jeton d'accès. Pour ouvrir la connexion Socket.IO, il demande au BFF un **ticket** à usage unique, valable environ 60 secondes, émis par l'API et lié à la session ; l'API le consomme à la connexion. Reconnexion automatique avec un nouveau ticket. Quand l'onglet repasse au premier plan, l'application se resynchronise par REST (messages manqués). Une session révoquée ferme les connexions temps réel associées.
 
 ---
 
@@ -317,26 +363,91 @@ Socket.IO authentifié par le jeton à la connexion, avec reconnexion automatiqu
 | API NestJS | Vérifie chaque JWT via le **JWKS** (`/auth/v1/.well-known/jwks.json`) et contrôle `iss`, `exp`, `aud = authenticated` et `role`. Charge le compte, applique les autorisations métier, puis ouvre la transaction de base de données sous l'identité de l'utilisateur (§9) |
 | PostgreSQL | Deuxième barrière : RLS, privilèges par rôle, contraintes (§9) |
 
-### 8.2 Parcours Web
+### 8.2 Architecture BFF (réserve CTO B, P-025)
 
-1. L'application Web utilise `@supabase/ssr` et la **clé publiable** (`sb_publishable_…`).
-2. La connexion Google ou Apple passe par la redirection OAuth de Supabase. La protection anti-robots **Turnstile** est vérifiée sur l'inscription, la connexion et la réinitialisation (Supabase propose une intégration CAPTCHA : à confirmer au spike).
-3. Le navigateur appelle l'API avec `Authorization: Bearer <access_token>`. **L'API n'utilise pas de cookie** : pas de risque CSRF côté API, et le même contrat servira au mobile.
-4. **Point à trancher au spike de phase 0** : le mode de stockage de la session. Avec `@supabase/ssr`, les cookies de session doivent être lisibles par le client navigateur ; ils ne sont donc probablement pas `httpOnly` (**non vérifié**). Deux options :
-   - (a) client navigateur standard, avec une politique CSP stricte contre le XSS ;
-   - (b) motif « BFF » : le serveur Next.js garde la session en cookie `httpOnly` et relaie les appels à l'API.
+**Statut : proposition, à valider par le spike de phase 0.** Elle remplace la recommandation provisoire de la v0.3 (jetons gardés dans le navigateur).
 
-   Recommandation provisoire : (a) pour le MVP, avec une CSP stricte, et passer à (b) si l'audit de sécurité l'exige.
-5. **Administration** : la session doit avoir le niveau **`aal2`** (MFA validée, claim `aal` documenté par Supabase) et un rôle `moderator` ou `admin` en base. Restriction d'accès supplémentaire possible (protection de déploiement Vercel ou liste d'adresses IP).
+**Principe.** Le serveur Next.js de l'application (`app.`) sert de **Backend For Frontend** :
+- le navigateur ne voit **jamais** les jetons Supabase (accès et rafraîchissement) ;
+- le navigateur ne détient qu'un **cookie de session opaque** ;
+- le BFF garde les jetons côté serveur et appelle l'API NestJS en `Authorization: Bearer`, de serveur à serveur ;
+- l'**API reste en Bearer, sans cookie** : le même contrat servira aux applications mobiles, qui garderont leurs jetons dans le stockage sécurisé du système.
 
-### 8.3 Protections Web
+```
+Navigateur ──cookie __Host- (httpOnly)──▶ BFF Next.js ──Bearer JWT──▶ API NestJS ──▶ PostgreSQL
+                                           │  sessions serveur (Redis, jetons chiffrés)
+                                           └─ Supabase Auth (connexion, rafraîchissement, révocation)
+```
+
+**Parcours de connexion**
+1. Le navigateur envoie le formulaire (e-mail, mot de passe, jeton Turnstile) au BFF. Pour Google et Apple, le BFF lance la redirection OAuth de Supabase avec PKCE et échange le code **côté serveur**.
+2. Le BFF obtient les jetons, crée une session serveur (identifiant aléatoire de 256 bits) et stocke les jetons **chiffrés** dans Redis.
+3. Il renvoie le cookie de session. Le rafraîchissement des jetons se fait côté serveur.
+
+**Deux variantes à départager au spike**
+
+| | B1 : jetons chiffrés dans le cookie | B2 : session opaque + stockage serveur (recommandée) |
+|---|---|---|
+| Contenu du cookie | Jetons Supabase chiffrés | Identifiant de session seulement |
+| Taille | Plusieurs Ko, découpage possible | Quelques octets |
+| Révocation immédiate | Difficile : le cookie reste valable jusqu'à expiration | Simple : supprimer la session côté serveur |
+| Dépendance | Aucune | Redis, déjà présent |
+
+**Point non vérifié** : la façon de faire avec `@supabase/ssr` (cookies posés par la bibliothèque, stockage personnalisé) doit être confirmée au spike. Si la bibliothèque ne permet pas B2 proprement, le BFF utilisera l'API Auth de Supabase directement depuis le serveur.
+
+**Hébergement** : un serveur WebSocket durable n'est pas prévu sur Vercel ; le temps réel passe donc directement du navigateur à l'API (Render) avec le ticket du §6.4. Ce choix est **à confirmer** avec la documentation Vercel au spike.
+
+### 8.3 Cookies
+
+| Attribut | Valeur proposée | Raison |
+|---|---|---|
+| Nom | `__Host-cm_session` | Le préfixe `__Host-` impose `Secure`, `Path=/` et l'absence de `Domain` : le cookie n'est pas envoyé aux autres sous-domaines (`admin.`, `api.`) |
+| `HttpOnly` | Oui | Le JavaScript de la page ne peut pas lire le cookie : un XSS ne peut pas voler la session |
+| `Secure` | Oui | HTTPS uniquement |
+| `SameSite` | `Lax` | Pas d'envoi lors des requêtes `POST` intersites, mais la session est gardée quand on arrive par un lien (e-mail, notification). `Strict` déconnecterait l'utilisateur à chaque arrivée par un lien externe |
+| Durée | Absolue 30 jours, inactivité 7 jours (proposition, Q-020) | Équilibre entre confort et risque sur appareil partagé |
+| Administration | Cookie distinct sur `admin.`, durée absolue 8 h, inactivité 30 min, session `aal2` | Comptes à privilèges |
+
+### 8.4 CSRF
+
+Avec un cookie de session, le BFF devient exposé au CSRF. Mesures cumulées :
+1. `SameSite=Lax` sur le cookie de session.
+2. Aucune action qui modifie des données en `GET`.
+3. Contrôle des en-têtes `Origin` et `Sec-Fetch-Site` sur toute requête qui modifie des données : refus si l'origine n'est pas exactement celle de l'application.
+4. Jeton anti-CSRF lié à la session pour les formulaires et les routes du BFF.
+5. Actions serveur de Next.js : la documentation Next.js indique qu'elles comparent `Origin` et `Host` ; **à confirmer au spike**, et doublé par le contrôle du point 3.
+
+L'API NestJS, appelée seulement en Bearer, reste hors de portée du CSRF.
+
+### 8.5 XSS : ce que le BFF change et ne change pas
+
+- **Change** : un script injecté ne peut plus **voler** les jetons ni le cookie de session pour les réutiliser ailleurs.
+- **Ne change pas** : tant que la page est ouverte, un script injecté peut **agir au nom de l'utilisateur** (envoyer des messages, lire ce que la page affiche), car le navigateur joint le cookie aux requêtes.
+- Le XSS reste donc une faille **grave** : CSP stricte avec nonces, Trusted Types envisagés, aucun HTML d'utilisateur interprété, revue de sécurité (§8.7).
+
+### 8.6 Sessions et révocation
+
+| Situation | Effet proposé |
+|---|---|
+| Déconnexion | Le BFF supprime la session serveur, demande à Supabase la révocation du jeton de rafraîchissement et efface le cookie |
+| « Déconnecter tous mes appareils » | Suppression de toutes les sessions serveur du compte et révocation Supabase de toutes ses sessions |
+| Mot de passe ou MFA modifiés | Toutes les autres sessions sont révoquées |
+| Bannissement ou suspension | L'API lit le statut du compte **à chaque requête** et refuse ; le BFF supprime les sessions ; les connexions temps réel sont fermées |
+| Jeton d'accès déjà émis | Un JWT reste valide jusqu'à son expiration. Proposition : durée de vie courte (réglable dans Supabase, valeur fixée au spike) et liste de révocation par `session_id` dans Redis, consultée par l'API |
+| Session inactive ou expirée | Suppression automatique dans Redis ; nouvelle connexion nécessaire |
+
+**Critères d'acceptation du spike BFF** : aucun jeton visible depuis le navigateur (outils de développement, `document.cookie`, stockage local) ; requête `POST` intersite refusée ; révocation effective en moins d'une minute après déconnexion ou bannissement ; temps réel fonctionnel avec le ticket ; surcoût de latence mesuré. **Repli si le spike échoue** : client navigateur standard avec CSP stricte, sur décision du CTO (R-14).
+
+**Administration** : la session doit avoir le niveau **`aal2`** (MFA validée, claim `aal` documenté par Supabase) et un rôle `moderator` ou `admin` en base. Restriction d'accès supplémentaire possible (protection de déploiement Vercel ou liste d'adresses IP).
+
+### 8.7 Protections Web
 
 | Menace | Mesure |
 |---|---|
 | XSS | Échappement par React ; **jamais** de `dangerouslySetInnerHTML` sur un contenu d'utilisateur ; **CSP stricte avec nonces** ; Trusted Types envisagés ; liens d'utilisateurs en `rel="noopener noreferrer nofollow ugc"` |
 | Clickjacking | `frame-ancestors 'none'` |
-| Transport | HTTPS partout, HSTS, cookies `Secure` et `SameSite=Lax` |
-| CSRF | API sans cookie (jeton Bearer). Les actions serveur de Next.js vérifient l'origine |
+| Transport | HTTPS partout, HSTS, cookies `__Host-`, `Secure`, `HttpOnly`, `SameSite=Lax` |
+| CSRF | BFF : `SameSite`, contrôle de `Origin`, jeton anti-CSRF (§8.4). API : Bearer sans cookie |
 | CORS | Liste blanche des origines (application et admin), sans joker |
 | Robots, création massive de comptes | Turnstile, limites de débit (Redis), e-mail vérifié, âge vérifié avant contact |
 | Fuite par service worker ou cache | Aucune donnée privée en cache (§6.2) ; `no-store` sur les réponses privées |
@@ -344,11 +455,12 @@ Socket.IO authentifié par le jeton à la connexion, avec reconnexion automatiqu
 | Secrets | Variables chiffrées de l'hébergeur, gitleaks en CI, aucune variable `NEXT_PUBLIC_` contenant un secret |
 | Téléversements | Types et tailles limités, analyse avant publication, URL signées à durée courte |
 
-### 8.4 Secrets
+### 8.8 Secrets
 
 | Secret | Emplacement |
 |---|---|
 | Clé publiable Supabase, clé de site Turnstile, clé publique VAPID | Web (publiques par nature) |
+| Clé de chiffrement des sessions BFF | Serveur Next.js (BFF) seulement |
 | Clé secrète Supabase (`sb_secret_…`) | API seulement (suppression de compte via l'API d'administration Auth) |
 | URL Postgres par rôle (`app_api`, `app_staff`, `app_worker`, `app_migrator`) | API, workers et CI, chacune seulement là où elle sert |
 | Clé privée VAPID, secret Turnstile, clés Resend, Sightengine et prestataire d'âge | API et workers |
@@ -421,6 +533,53 @@ Faits vérifiés dans la documentation Supabase (15/12/2026) :
 - **Repli si le spike échoue** : rester sur un rôle `app_api` sans `BYPASSRLS`, avec des politiques plus larges par table, et renforcer les tests d'autorisation. **Il n'y a pas de retour à `BYPASSRLS` sans accord du CTO.**
 - **Performances** : index sur chaque colonne utilisée par une politique (recommandation Supabase).
 
+### 9.7 Limites de `set_config('app.user_id', …, true)` (réserve CTO A)
+
+**Ce qu'est cette valeur** : un paramètre de la transaction, fixé par l'API. PostgreSQL **fait confiance** à l'API pour y mettre le bon identifiant ; il ne vérifie ni JWT ni signature.
+
+**Ce qu'elle protège**
+- Un **oubli de filtre** ou une erreur d'autorisation dans le code de l'API : les politiques RLS limitent quand même les lignes à l'utilisateur courant.
+- Une requête exécutée **sans contexte** : aucune ligne (échec fermé).
+- Une **fuite entre requêtes** sur une connexion réutilisée par le pooler : le paramètre `true` limite la valeur à la transaction (à prouver par test, §9.9).
+
+**Ce qu'elle ne protège pas**
+- **Compromission de l'API** : exécution de code à distance, dépendance malveillante, vol des identifiants de base. Le rôle `app_api` peut fixer **n'importe quel** `app.user_id` ; l'attaquant lit alors, utilisateur par utilisateur, tout ce que `app_api` peut lire.
+- **Injection SQL** : une requête injectée peut appeler `set_config` avec un autre identifiant.
+- **Erreur dans le code qui fixe l'identifiant** (identifiant pris dans la requête au lieu du JWT, par exemple).
+- **Politiques RLS fausses ou trop larges** : RLS ne vaut que ce que valent les politiques.
+- **Rôles qui contournent RLS** : `app_worker` (`BYPASSRLS`) et `postgres`.
+
+**Si l'API est compromise, ce qui limite les dégâts** : les privilèges du rôle `app_api` (pas de preuves de signalement, pas de date de naissance, pas de DDL, `audit_logs` en ajout seul) ; des **identifiants de base distincts** par composant ; l'absence dans l'API des secrets qui ne lui servent pas ; la surveillance (volume anormal de lectures, changement d'utilisateur sur de nombreuses transactions) ; la rotation des identifiants et la procédure d'incident.
+
+**Contre l'injection et les erreurs** : requêtes paramétrées par Prisma uniquement ; `$queryRawUnsafe` et `$executeRawUnsafe` **interdits** par règle de lint et revue ; l'identifiant vient **uniquement** du JWT vérifié ; une seule fonction centrale ouvre les transactions utilisateur.
+
+**Option étudiée, non recommandée pour le MVP** : faire vérifier par PostgreSQL un contexte signé (fonction `security definer`). Elle réduirait le risque d'injection, mais pas celui d'une compromission complète de l'API, qui détient de toute façon des jetons valides. Coût et complexité jugés disproportionnés à ce stade.
+
+### 9.8 Frontières de confiance
+
+| Composant | De confiance pour | **Pas** de confiance pour |
+|---|---|---|
+| Navigateur, futur mobile | Rien : toute entrée est vérifiée | — |
+| BFF Next.js | Détenir la session et les jetons de l'utilisateur | Autoriser : il ne décide d'aucune règle métier |
+| API NestJS | Vérifier le JWT, appliquer les règles métier, fixer `app.user_id` | Lire au-delà de ses privilèges de base |
+| PostgreSQL | Appliquer RLS, privilèges et contraintes | Savoir si `app.user_id` est vrai : il croit l'API |
+| Workers (`app_worker`) | Tâches de fond sur des tables limitées | Agir au nom d'un utilisateur |
+| Personnel (`app_staff`, admin `aal2`) | Dossiers affectés, consultations journalisées | Accès libre aux preuves |
+| Prestataires (Supabase, Render, Vercel…) | Hébergement selon contrat et DPA | — |
+
+### 9.9 Tests d'isolation et d'autorisation (P-026)
+
+| Famille | Tests | Quand |
+|---|---|---|
+| Isolation RLS (base) | Pour **chaque table** : A ne lit, ne modifie ni ne supprime les lignes de B, même avec une requête sans filtre ; sans contexte, aucune ligne ; après la fin d'une transaction, le contexte n'existe plus sur la connexion réutilisée | CI, à chaque migration |
+| Privilèges des rôles | `app_api` ne lit ni `report_evidence` ni `birth_date`, ne modifie pas `audit_logs`, ne fait pas de DDL ; `app_worker` limité à ses tables ; `anon` et `authenticated` sans droit sur `app` | CI |
+| Autorisation API | Pour chaque route : objet d'un autre utilisateur (IDOR), utilisateur bloqué, compte suspendu, âge non vérifié, conversation sans consentement, rôle insuffisant, admin sans `aal2` | CI (tests d'intégration) |
+| « Filtre retiré » | Dans un test, on retire volontairement un filtre de l'API : RLS doit encore bloquer | CI |
+| Session et BFF | Jetons invisibles côté navigateur, CSRF refusé, révocation, ticket temps réel non réutilisable | CI (Playwright) |
+| Audit externe | Test d'intrusion ciblé sur l'autorisation, le BFF et l'administration | Avant la bêta ouverte |
+
+Outils proposés : pgTAP ou tests sur une base PostgreSQL éphémère pour les politiques ; tests d'intégration NestJS ; Playwright pour le BFF. **Une table sans test d'isolation bloque la fusion.**
+
 ---
 
 ## 10. Base de données (modèle logique, sans migration)
@@ -435,7 +594,7 @@ Schéma `app`. Clés `uuid` v7. Horodatages `timestamptz` en UTC. Énumérations
 |---|---|---|
 | `users` | `id` (= id Auth), `role`, `status`, `locale`, `locale_updated_at`, `birth_date`, `age_verified`, `age_verified_at`, `created_at`, `deleted_at` | `birth_date` non lisible par `app_api` ; e-mail laissé à Supabase Auth |
 | `age_verifications` | `user_id`, `provider`, `provider_session_id`, `method` (`estimation`, `document`), `result` (`passed`, `failed`, `inconclusive`), `checked_at`, `provider_data_deleted_at` | **Aucune image ni aucun document** ; la suppression côté prestataire est tracée |
-| `profiles` | `user_id`, `username` (unique), `display_name`, `bio`, `country_code`, `avatar_path`, `avatar_status`, `photo_verified`, `intent` | Vue publique limitée (§9.4) |
+| `profiles` | `user_id`, `username` (unique), `display_name`, `bio`, `country_code`, `avatar_path`, `avatar_status`, `photo_verified`, `goals[]` (amitié, échange culturel, pratique d'une langue, conversation) | Vue publique limitée (§9.4) ; aucun objectif amoureux (D-008) |
 | `user_preferences` | `user_id`, `match_languages[]`, `match_countries[]`, `age_min`, `age_max`, `notification_settings` | `18 ≤ age_min ≤ age_max` |
 | `user_languages`, `interests`, `interest_translations`, `user_interests` | Langues et intérêts traduits | Unique (`interest_id`, `locale`) |
 | `match_proposals` | `id`, `user_id`, `candidate_id`, `score`, `created_at`, `expires_at`, `status` | Jamais de candidat bloqué ou sanctionné |
@@ -714,12 +873,12 @@ Inchangée sur le fond (P-008), et simplifiée pour le Web :
 
 ## 16. Perspectives Android et iOS (reportées, phase 6)
 
-Le mobile est **reporté, pas abandonné**. Ce que la v0.3 prépare dès maintenant :
+Le mobile est **reporté, pas abandonné**. Ce que le TAD prépare dès maintenant :
 
 | Décision d'architecture | Effet pour le mobile |
 |---|---|
 | Toute la logique dans l'API, contrat OpenAPI, client `packages/api-client` | L'application Expo réutilisera l'API **sans changement de backend** |
-| API sans cookie, en Bearer JWT | Même authentification sur le mobile |
+| API sans cookie, en Bearer JWT ; le BFF ne sert que le Web | Même authentification sur le mobile |
 | Supabase Auth (connexion native Apple et Google possible avec `signInWithIdToken`) | Même comptes |
 | Traductions ICU partagées | Mêmes textes FR/EN |
 | Tokens de design dans un package | Même identité visuelle |
@@ -759,7 +918,7 @@ Le calendrier du mobile est une question ouverte (Q-015). Proposition : décider
 |---|---|---|
 | 1. Rencontres aléatoires instantanées | Très élevée (règle 1.2) | **Écarté** par D-007 |
 | 2. Mise en relation guidée, consentement mutuel | Moyenne ; acceptation **non garantie** | **Retenu pour le MVP Web** (D-007 pour le principe) |
-| 3. Amitié, échange linguistique, communautés | Faible à moyenne | Tonalité recommandée (Q-012) ; plan de repli |
+| 3. Amitié, échange linguistique, communautés | Faible à moyenne | Positionnement retenu par D-008 ; plan de repli |
 
 **Pour la phase 6, même avec le scénario 2** :
 - l'application sera probablement déclarée en catégorie **Social** sur Google Play, donc soumise aux normes de protection de l'enfance ;
@@ -769,75 +928,117 @@ Le calendrier du mobile est une question ouverte (Q-015). Proposition : décider
 
 ---
 
-## 18. Budget (correction CTO 7)
+## 18. Budget (corrections CTO 7 et D)
 
-**Avertissement** : ce sont des **estimations prudentes**, pas des prix garantis. Elles reposent sur les grilles publiques consultées le **15/12/2026** (sauf Sightengine, consultée pour la v0.2 et non revérifiée), en dollars américains hors taxes. Les **coûts humains sont des hypothèses** non sourcées, à remplacer par les devis et salaires réels du PO.
+**Avertissement** : ce sont des **estimations prudentes**, pas des prix garantis. Elles reposent sur les grilles publiques consultées le **15/12/2026** (sauf Sightengine, consultée pour la v0.2 et non revérifiée), en dollars américains hors taxes.
+- **Les offres gratuites ne sont pas une garantie de coûts durables** : leurs quotas, leurs conditions (usage commercial, mise en veille des projets inactifs, nombre de projets) et leur existence peuvent changer. Le budget ne compte sur une offre gratuite qu'en développement, et prévoit dès la bêta l'offre payante équivalente.
+- Les **coûts humains sont des hypothèses** non sourcées, à remplacer par les devis et salaires réels du PO.
+- Le budget est découpé en **cinq parties** (réserve CTO D) : développement (§18.2), bêta (§18.3), exploitation (§18.4), modération et support (§18.5), coûts variables par utilisateur (§18.6).
 
 ### 18.1 Hypothèses
 
-| Hypothèse | Dev | ~1 000 MAU | ~10 000 MAU |
+| Hypothèse | Bêta fermée | ~1 000 MAU | ~10 000 MAU |
 |---|---|---|---|
-| Phase couverte | Phases 0–3 | MVP Web lancé, sans audio ni vidéo | MVP Web + audio et vidéo (phase 4) |
-| Vérifications d'âge par mois | < 50 (tests) | ~1 000 au lancement, puis ~300 | ~3 000 |
-| Part des vérifications par pièce d'identité | — | 20 % | 20 % |
-| E-mails par mois | < 3 000 | ~20 000 | ~100 000 |
+| Période | Fin de phase 3, 4 à 8 semaines (proposition) | MVP Web lancé, sans audio ni vidéo | MVP Web + audio et vidéo (phase 4) |
+| Utilisateurs | 100 à 300 invités | ~1 000 actifs par mois | ~10 000 actifs par mois |
+| Vérifications d'âge par mois | ≤ 300 | ~1 000 au lancement, puis ~300 | ~3 000 |
+| Part des vérifications par pièce d'identité | 20 % | 20 % | 20 % |
+| E-mails par mois | ~5 000 | ~20 000 | ~100 000 |
 | Usage audio et vidéo | — | — | 30 % / 40 % des utilisateurs, 30 min/mois (comme v0.2) |
 | Utilisateurs Premium | — | — (phase 5) | ~3 %, via Stripe |
 
-### 18.2 Coûts fixes mensuels
+### 18.2 Budget minimal de développement (phases 0 à 3)
 
-| Poste | Dev | ~1 000 MAU | ~10 000 MAU |
-|---|---|---|---|
-| Supabase | Free ×2 : 0 | Pro 25 + projet staging 10 = **35** | Pro 25 + calcul Small 15 + staging 10 = **50** |
-| Render (API, worker, Key Value) | Hobby + 1 service 512 Mo = **7** | Pro 25 + API 1 CPU/2 Go 25 + worker 7 + Key Value 256 Mo 10 = **67** | Pro 25 + 2 × API 25 + worker 25 + Key Value 1 Go 20 = **120** |
-| Vercel (Web + admin) | Hobby : 0 | Pro 1 siège **20** (l'usage commercial de Hobby n'est pas confirmé, donc Pro par prudence) | Pro 2 sièges **40** + dépassements éventuels |
-| Sentry | Gratuit | Team **29** | Team **29** |
-| Resend | Gratuit (100/jour) | Pro **20** (50 000/mois) | Pro **35** (100 000/mois) |
-| Sightengine | Gratuit | Starter **29** | Pro **99** |
-| Prestataire d'âge (forfait) | Didit Free : 0 | Didit Growth **99** (si Didit) | Didit Growth 99 à Scale 299 |
-| Turnstile, PostHog (quota gratuit) | 0 | 0 | 0 |
-| Domaine | ≈ 2 | ≈ 2 | ≈ 2 |
-| LiveKit | — | — | Ship **50** |
-| **Total fixe** | **≈ 10 $** | **≈ 300 $** | **≈ 525–725 $** |
+| Poste | Coût mensuel | Remarque |
+|---|---|---|
+| Supabase dev + staging | 0 (offres gratuites) | Projets gratuits : limites et règles de mise en veille à revérifier ; passer en Pro si elles gênent |
+| Render (API de staging) | ≈ 7 | Un petit service ; le reste en local |
+| Vercel (aperçus) | 0 | Offre Hobby pour le développement ; usage commercial non confirmé (§24 [P5]) |
+| Sentry, Resend, Sightengine, Turnstile, PostHog | 0 | Quotas gratuits suffisants pour des tests |
+| Prestataire d'âge (tests) | 0 | Crédit d'essai Didit (si Didit) |
+| Domaine | ≈ 2 | Prix annuel ramené au mois |
+| **Total services** | **≈ 10 $/mois** | Plafond prudent : **≈ 60 $/mois** si Supabase Pro est nécessaire dès le développement |
+| Outil de conception (Figma) | **À chiffrer par le PO** | Un siège Full ou Dev sur un plan payant est nécessaire pour concevoir par MCP (Q-021). Tarif **non vérifié** |
+| Équipe de développement | Hors périmètre | — |
 
-### 18.3 Coûts variables mensuels
+### 18.3 Budget de bêta fermée
 
-| Poste | Base de calcul | ~1 000 MAU | ~10 000 MAU |
-|---|---|---|---|
-| Vérification d'âge (Didit) | 0,10 $ l'estimation ; 0,33 $ le contrôle par pièce d'identité | Lancement : 1 000 × (0,8 × 0,10 + 0,2 × 0,33) ≈ **150 $**, puis ≈ **45 $** | 3 000 × 0,146 ≈ **440 $** |
-| Sightengine au-delà du forfait | 0,002 $ par opération | 0 | 0–60 $ |
-| LiveKit au-delà de Ship | Calcul de la v0.2, tarifs reconfirmés | — | ≈ **260 $** |
-| Vercel et Render au-delà des forfaits | Bande passante, invocations | ≈ 0 | 0–100 $ |
-| Stripe (phase 5) | 1,5 % + 0,25 € par carte EEE + 0,7 % Billing | — | Sur le chiffre d'affaires |
-| **Total variable** | | **≈ 45–150 $** | **≈ 700–860 $** |
+| Poste | Coût mensuel |
+|---|---|
+| Supabase Pro + projet staging | 35 |
+| Render : API 25 + worker 7 + Key Value 10 (espace de travail Hobby) | 42 |
+| Vercel Pro (1 siège) | 20 |
+| Sentry | 0 à 29 (gratuit tant qu'une seule personne suit les erreurs) |
+| Resend Pro | 20 (le quota gratuit de 100 e-mails par jour est trop juste pour les inscriptions) |
+| Sightengine Starter | 29 |
+| Vérification d'âge | 45 à 99 (≤ 300 × 0,146 $ à l'usage, ou forfait Didit Growth) |
+| Domaine | 2 |
+| **Total services** | **≈ 195 à 280 $/mois** |
+| **Humain** | PO + 1 modérateur à temps partiel (≈ 0,2 ETP), astreinte P0 assurée par le PO ; conseil juridique (forfait initial, devis Q-011) |
+
+### 18.4 Budget d'exploitation (après lancement)
+
+**Coûts fixes mensuels**
+
+| Poste | ~1 000 MAU | ~10 000 MAU |
+|---|---|---|
+| Supabase | Pro 25 + projet staging 10 = **35** | Pro 25 + calcul Small 15 + staging 10 = **50** |
+| Render (API, worker, Key Value) | Pro 25 + API 1 CPU/2 Go 25 + worker 7 + Key Value 256 Mo 10 = **67** | Pro 25 + 2 × API 25 + worker 25 + Key Value 1 Go 20 = **120** |
+| Vercel (Web + admin) | Pro 1 siège **20** | Pro 2 sièges **40** + dépassements éventuels |
+| Sentry | Team **29** | Team **29** |
+| Resend | Pro **20** (50 000/mois) | Pro **35** (100 000/mois) |
+| Sightengine | Starter **29** | Pro **99** |
+| Prestataire d'âge (forfait) | Didit Growth **99** (si Didit) | Didit Growth 99 à Scale 299 |
+| Turnstile, PostHog (quota gratuit) | 0 (à surveiller) | 0 (à surveiller) |
+| Domaine | ≈ 2 | ≈ 2 |
+| LiveKit | — | Ship **50** |
+| PITR (si décidé, Q-018) | +100 | +100 |
+| **Total fixe** (hors PITR) | **≈ 300 $** | **≈ 525–725 $** |
+
+**Synthèse exploitation (services)**
+
+| | ~1 000 MAU | ~10 000 MAU |
+|---|---|---|
+| Fixe | ≈ 300 $ | ≈ 525–725 $ |
+| Variable (§18.6) | ≈ 45–150 $ | ≈ 700–860 $ |
+| **Total services** | **≈ 350–450 $/mois** | **≈ 1,2–1,6 k$/mois** |
+
+### 18.5 Budget de modération humaine et de support (hypothèses à confirmer par le PO)
+
+| Poste | Bêta | ~1 000 MAU | ~10 000 MAU | Remarque |
+|---|---|---|---|---|
+| Modération | ≈ 0,2 ETP | 0,25 à 0,5 ETP + astreinte P0 | 1 à 1,5 ETP + astreinte | Couverture 9 h–21 h 7 j/7 (§11.6). Le coût dépend du pays et du statut : à chiffrer par le PO |
+| Responsable sécurité et confiance | PO | Quelques heures par semaine (PO ou personne désignée) | 0,25 à 0,5 ETP | — |
+| Support utilisateurs | PO | Assuré par les modérateurs | 0,25 à 0,5 ETP | — |
+| Conseil juridique | Forfait initial : CGU, confidentialité, AIPD, procédures CSAM et autorités | Suivi ponctuel | Suivi ponctuel | Devis à demander (Q-011) |
+| **Total** | **≈ 0,2 ETP + forfait juridique** | **0,25–0,5 ETP + astreinte** | **1,5–2,5 ETP** | Premier poste de coût réel |
+
+### 18.6 Coûts variables liés au nombre d'utilisateurs
+
+| Poste | Coût unitaire (grilles du 15/12/2026) | Déclencheur | ~1 000 MAU | ~10 000 MAU |
+|---|---|---|---|---|
+| Vérification d'âge (Didit) | 0,10 $ l'estimation ; 0,33 $ le contrôle par pièce d'identité ; **≈ 0,15 $ par nouvel utilisateur** avec 20 % de pièces | Chaque nouvel inscrit | Lancement ≈ **150 $**, puis ≈ **45 $** | 3 000 × 0,146 ≈ **440 $** |
+| Modération automatique (Sightengine) | 0,002 $ par opération au-delà du forfait (v0.2, non revérifié) | Messages et photos | 0 | 0–60 $ |
+| E-mails (Resend) | Palier supérieur au-delà du forfait | Inscriptions, notifications | Inclus | Inclus |
+| Audio et vidéo (LiveKit) | Au-delà de l'offre Ship (calcul v0.2, tarifs reconfirmés) | Minutes d'appel | — | ≈ **260 $** |
+| Hébergement (Vercel, Render) | Bande passante, invocations, instances | Trafic | ≈ 0 | 0–100 $ |
+| Paiement (Stripe, phase 5) | 1,5 % + 0,25 € par carte EEE + 0,7 % Billing | Chiffre d'affaires | — | Sur le chiffre d'affaires |
+| **Total variable** | | | **≈ 45–150 $** | **≈ 700–860 $** |
 
 *Si Veriff était choisi, le coût par vérification serait environ 5 à 10 fois plus élevé (0,80 à 1,89 $, avec 49 à 209 $ de minimum mensuel).*
 
-### 18.4 Coûts humains (hypothèses à confirmer par le PO)
+### 18.7 Synthèse
 
-| Poste | ~1 000 MAU | ~10 000 MAU | Remarque |
-|---|---|---|---|
-| Modération | 0,25 à 0,5 ETP + astreinte P0 | 1 à 1,5 ETP + astreinte | Couverture 9 h–21 h 7 j/7 (§11.6). Le coût dépend du pays et du statut : à chiffrer par le PO |
-| Responsable sécurité et confiance | Quelques heures par semaine (PO ou personne désignée) | 0,25 à 0,5 ETP | — |
-| Conseil juridique | Forfait initial : CGU, confidentialité, AIPD, procédures CSAM et autorités | Suivi ponctuel | Devis à demander (Q-011) |
-| Support utilisateurs | Assuré par les modérateurs | 0,25 à 0,5 ETP | — |
-| Équipe de développement | Hors périmètre de ce budget | — | — |
+| Budget | Montant mensuel estimé |
+|---|---|
+| 1. Développement (phases 0–3) | ≈ 10 $ de services (plafond prudent ≈ 60 $) + outil Figma à chiffrer |
+| 2. Bêta fermée | ≈ 195–280 $ de services + ≈ 0,2 ETP + forfait juridique |
+| 3. Exploitation, ~1 000 MAU | ≈ 300 $ fixes |
+| 3. Exploitation, ~10 000 MAU | ≈ 525–725 $ fixes |
+| 4. Modération et support | 0,25–0,5 ETP (~1 000 MAU) ; 1,5–2,5 ETP (~10 000 MAU) |
+| 5. Variable | ≈ 45–150 $ (~1 000 MAU) ; ≈ 700–860 $ (~10 000 MAU) |
 
-### 18.5 Synthèse
-
-| | Dev | ~1 000 MAU | ~10 000 MAU |
-|---|---|---|---|
-| Fixe | ≈ 10 $ | ≈ 300 $ | ≈ 525–725 $ |
-| Variable | ≈ 0 | ≈ 45–150 $ | ≈ 700–860 $ |
-| **Total services** | **≈ 10 $/mois** | **≈ 350–450 $/mois** | **≈ 1,2–1,6 k$/mois** |
-| **Humain** | — | **0,25–0,5 ETP + astreinte + conseil juridique** | **1,5–2,5 ETP** (modération, support, responsable) |
-
-**Comparaison avec la v0.2** :
-- le Web First **supprime** les frais Apple et Google, Expo et RevenueCat ;
-- les **commissions des stores** disparaissent au profit de Stripe ;
-- la vidéo n'est payée qu'à partir de la phase 4.
-
-En revanche, le budget v0.3 compte **plus prudemment** la vérification d'âge (forfait Didit et 20 % de contrôles par pièce d'identité) et les e-mails. **Le premier poste réel reste humain : la modération.**
+**Comparaison avec la v0.2** : le Web First **supprime** les frais Apple et Google, Expo et RevenueCat ; les **commissions des stores** disparaissent au profit de Stripe ; la vidéo n'est payée qu'à partir de la phase 4. **Le premier poste réel reste humain : la modération.**
 
 ---
 
@@ -846,7 +1047,7 @@ En revanche, le budget v0.3 compte **plus prudemment** la vérification d'âge (
 | Phase | Contenu | Durée indicative (2–3 développeurs) |
 |---|---|---|
 | **Préalable** | Conditions du §23 : revue CTO, arbitrages, comptes, tokens Figma, maquettes Web des phases 0–1 | Selon le PO et le design |
-| **0. Fondations** | Monorepo ; CI (tests, i18n, gitleaks) ; dev, staging et prod ; tokens ; package i18n ; Supabase Auth + garde JWT ; **spike RLS (§9.6)** ; squelette PWA (manifeste, service worker minimal) ; Turnstile ; observabilité. **Aucun écran produit sans maquette validée** | 2–3 sem. |
+| **0. Fondations** | Monorepo ; CI (tests, i18n, gitleaks) ; dev, staging et prod ; tokens ; package i18n ; BFF + Supabase Auth + garde JWT ; **spikes RLS (§9.6) et BFF (§8.6)** ; tests d'isolation (§9.9) ; squelette PWA (manifeste, service worker minimal) ; Turnstile ; observabilité. **Aucun écran produit sans maquette validée** | 2–3 sem. |
 | **1. Compte et profil** | Inscription et connexion, choix de langue, CGU et consentements, profil, préférences et intérêts, vérification d'âge, pages publiques et légales, suppression et export du compte | 5–7 sem. |
 | **2. Mise en relation et échanges** | Propositions guidées, demandes et consentement mutuel, messagerie temps réel, amis, blocage, signalement avec preuves figées, notifications (in-app, e-mail, Web Push) | 5–6 sem. |
 | **3. Modération et lancement** | Administration complète (file, preuves, sanctions, contestations, audit), procédures, tests de sécurité et de charge, AIPD, bêta fermée, ouverture contrôlée | 4–5 sem. |
@@ -869,18 +1070,20 @@ En revanche, le budget v0.3 compte **plus prudemment** la vérification d'âge (
 | **R-04** | Faille d'autorisation (accès aux données d'autrui) | **Élevée** | Défense en profondeur §9, tests d'autorisation automatiques, audit de sécurité avant lancement |
 | R-05 | Échec du spike RLS + Prisma | Moyenne | Repli documenté §9.6, décision CTO |
 | R-06 | Notifications limitées sur iPhone (PWA non installée) | Moyenne | E-mail + in-app ; aide à l'installation ; mobile natif en phase 6 |
-| R-07 | Session Web exposée au XSS | Moyenne | CSP stricte, option BFF (§8.2), revue de sécurité |
+| R-07 | XSS sur le Web : actions au nom de l'utilisateur | Moyenne | BFF (vol de session impossible), CSP stricte, revue de sécurité (§8.5) |
 | R-08 | Prestataire d'âge : rétention ou transferts non conformes | Moyenne | Exigences P-022 au contrat, AIPD |
 | R-09 | Peu d'utilisateurs au lancement | Élevée (produit) | Lancement par langue et zone, invitations |
 | R-10 | Refus futur des stores (phase 6) | Élevée, différée | §17, jalon TestFlight |
-| R-11 | Maquettes Web en retard | Moyenne | D-006 ; planification du design avant chaque phase |
-| R-12 | Dépassement de coûts (vérifications, e-mails, vidéo) | Faible à moyenne | Alertes de coûts, quotas |
+| R-11 | Maquettes Web en retard | **Élevée** (accès Figma bloqué, §3.5) | Spécification des écrans prête ; décision Q-021 ; validation par phase (D-006) |
+| R-12 | Dépassement de coûts (vérifications, e-mails, vidéo) ou fin d'une offre gratuite | Faible à moyenne | Alertes de coûts, quotas, budget qui ne dépend pas des offres gratuites (§18) |
+| **R-13** | Compromission de l'API (code, dépendance, identifiants) : RLS ne protège plus | **Élevée** | §9.7 : privilèges minimaux, identifiants séparés, surveillance, audit des dépendances, test d'intrusion |
+| R-14 | Échec du spike BFF (intégration Supabase, temps réel) | Moyenne | Repli : client navigateur standard avec CSP stricte, sur décision du CTO |
 
 ---
 
 ## 21. Questions ouvertes
 
-| N° | Question | Statut v0.3 | Recommandation |
+| N° | Question | Statut v0.4 | Recommandation |
 |---|---|---|---|
 | Q-001 | Région d'hébergement | Ouverte (**bloquante pour la phase 0**, irréversible) | UE : Supabase Paris ou Francfort ; Render Francfort ; LiveKit UE |
 | Q-002 | Langue de secours | Ouverte | Anglais en secours, français à parité |
@@ -889,18 +1092,20 @@ En revanche, le budget v0.3 compte **plus prudemment** la vérification d'âge (
 | Q-005 | Appels sur le Web | **Résolue de fait** par D-005 | Oui, en phase 4 |
 | Q-006 | Aléatoire ou guidé | **Résolue** par D-007 | Guidé, jamais aléatoire |
 | Q-007 | Prix localisés | Ouverte (phase 5) | Oui, avec Stripe |
-| Q-008 | Maquettes manquantes | Précisée par D-006 et §3.2 | Concevoir les écrans Web avant chaque phase |
-| Q-009 | Scénario produit | **Partiellement résolue** par D-007 | Reste : positionnement (Q-012) et « texte d'abord » (P-015) |
+| Q-008 | Maquettes manquantes | Précisée par D-006 et §3.2 | Conception par Claude dans Figma dès l'accès rétabli (Q-021) |
+| Q-009 | Scénario produit | **Résolue** par D-007 et D-008, sauf « texte d'abord » (P-015) | — |
 | Q-010 | iOS et Android ensemble ou non | **Remplacée** par D-005 et Q-015 | — |
 | Q-011 | Conseil juridique | Ouverte (**avant la phase 1**) | Engager avant la fin de la phase 1 |
-| Q-012 | Amitié ou rencontre amoureuse | Ouverte | Amitié et échange |
-| Q-013 | Budget de modération humaine | Ouverte | §18.4 |
-| **Q-014** | Prestataire de vérification d'âge | Nouvelle | Didit ou Yoti, après DPA et devis |
-| **Q-015** | Quand lancer le mobile | Nouvelle | Décider après 3 mois d'exploitation du Web |
-| **Q-016** | Heures de couverture de la modération, délais, astreinte, mode de lancement | Nouvelle | 9 h–21 h 7 j/7, astreinte P0, lancement contrôlé |
-| **Q-017** | Premium au lancement ou en phase 5 | Nouvelle | Phase 5 : d'abord la sécurité et la rétention |
-| **Q-018** | Restauration à un instant précis (PITR, 100 $/mois) au lancement | Nouvelle | Oui au lancement public, non pendant la bêta |
-| **Q-019** | Durées de conservation des preuves (§11.5) | Nouvelle | Valider avec le conseil juridique |
+| Q-012 | Amitié ou rencontre amoureuse | **Résolue** par D-008 | Amitié internationale |
+| Q-013 | Budget de modération humaine | Ouverte | §18.5 |
+| Q-014 | Prestataire de vérification d'âge | Ouverte | Didit ou Yoti, après DPA et devis |
+| Q-015 | Quand lancer le mobile | Ouverte | Décider après 3 mois d'exploitation du Web |
+| Q-016 | Heures de couverture de la modération, délais, astreinte, mode de lancement | Ouverte | 9 h–21 h 7 j/7, astreinte P0, lancement contrôlé |
+| Q-017 | Premium au lancement ou en phase 5 | Ouverte | Phase 5 : d'abord la sécurité et la rétention |
+| Q-018 | Restauration à un instant précis (PITR, 100 $/mois) au lancement | Ouverte | Oui au lancement public, non pendant la bêta |
+| Q-019 | Durées de conservation des preuves (§11.5) | Ouverte | Valider avec le conseil juridique |
+| **Q-020** | Durées de session Web (absolue, inactivité) et du jeton d'accès | Nouvelle (v0.4) | 30 jours / 7 jours ; admin 8 h / 30 min ; jeton court fixé au spike |
+| **Q-021** | Accès Figma pour concevoir les écrans (siège Full ou Dev sur un plan payant, ou conception manuelle) | Nouvelle (v0.4), **bloque la conception** | Décision et dépense du PO ; tarif à vérifier par le PO |
 
 ---
 
@@ -910,13 +1115,14 @@ En revanche, le budget v0.3 compte **plus prudemment** la vérification d'âge (
 |---|---|---|
 | D-001 | Le projet démarre de zéro | PO |
 | D-002 | GitHub (`main`) est la source de vérité | PO |
-| D-003 | Figma est la référence visuelle officielle, ni recréée ni modifiée sans autorisation | PO |
+| D-003 | Figma est la référence visuelle officielle ; les écrans existants ne sont ni recréés ni modifiés sans autorisation (précisée par D-006 pour les nouveaux écrans) | PO |
 | D-004 | FR et EN dès la V1 ; conversations jamais traduites automatiquement | PO |
 | **D-005** | **Web First** : V1 Web responsive (PWA si pertinent), admin Web ; Android et iOS reportés, sans reconstruction du backend | PO, brief v0.3 |
-| **D-006** | **Aucun écran n'est développé sans maquette validée** ; les écrans de la phase 0 sont validés avant leur implémentation | PO, brief v0.3 |
-| **D-007** | **Pas de mise en relation aléatoire** ; le MVP comprend une mise en relation guidée et un consentement mutuel avant tout contact | PO, brief v0.3 (périmètre MVP) |
+| **D-006** | **Gouvernance des maquettes** : Claude conçoit dans le fichier Figma officiel les écrans manquants, en réutilisant le Design System, sans toucher aux écrans existants, et les présente au CTO et au PO ; **aucun écran n'est implémenté sans maquette validée** (§3.4) | PO, brief v0.4 (confirmée) |
+| **D-007** | **Mise en relation guidée**, jamais aléatoire : découverte de profils compatibles, choix, demande de contact, acceptation ou refus, conversation seulement après consentement mutuel | PO, brief v0.4 (confirmée) |
+| **D-008** | **Positionnement** : plateforme internationale d'amitié et d'échanges entre personnes de pays et de cultures différents ; ni rencontres aléatoires, ni plateforme principalement amoureuse | PO, brief v0.4 |
 
-D-006 et D-007 reprennent des consignes explicites du brief v0.3 du PO. **Le PO peut les corriger** s'il ne souhaite pas les voir enregistrées comme décisions. Tout le reste de ce document est une **proposition**.
+Tout le reste de ce document est une **proposition**.
 
 ---
 
@@ -926,23 +1132,24 @@ D-006 et D-007 reprennent des consignes explicites du brief v0.3 du PO. **Le PO 
 
 | N° | Condition | Responsable |
 |---|---|---|
-| C-01 | Revue CTO du TAD v0.3 et levée de ses conditions | CTO |
-| C-02 | Validation par le PO des propositions nécessaires à la phase 0 : P-001, P-003, P-004, P-005, P-008, P-009, P-010, P-017, P-018, P-023, P-024 | PO |
+| C-01 | Revue CTO du TAD v0.4 et levée de ses conditions | CTO |
+| C-02 | Validation par le PO des propositions nécessaires à la phase 0 : P-001, P-003, P-004, P-005, P-008, P-009, P-010, P-017, P-018, P-023, P-024, P-025, P-026 | PO |
 | C-03 | Arbitrage de **Q-001** (région, irréversible) et de Q-002 | PO |
 | C-04 | Comptes ouverts : Supabase (dev + staging, région UE), Render, Vercel, Sentry, Cloudflare (Turnstile), domaine ; protection de la branche `main` ; mode de transmission sécurisé des secrets | PO |
-| C-05 | Extraction des variables Figma (tokens), via un accès Figma suffisant | PO / développeur |
+| C-05 | Extraction des variables Figma (tokens), via un accès Figma suffisant (**bloquée**, Q-021) | PO / développeur |
 | C-06 | **Si** la phase 0 inclut des écrans produit (choix de langue, connexion) : maquettes Web **validées et inscrites au registre** avant leur implémentation. Sinon, la phase 0 ne livre aucun écran produit | PO / design |
 
 ### 23.2 Pour démarrer la phase 1 (et les suivantes)
 
 | N° | Condition | Responsable |
 |---|---|---|
-| C-07 | Maquettes Web de **chaque écran de la phase** validées et inscrites au registre (D-006) | PO / design |
+| C-07 | Maquettes Web de **chaque écran de la phase** conçues (Claude, D-006), validées et inscrites au registre | PO / Claude |
 | C-08 | Prestataire d'âge choisi (Q-014), DPA relu, AIPD lancée | PO + conseil juridique |
 | C-09 | Conseil juridique engagé (Q-011) : CGU, confidentialité, procédures | PO |
 | C-10 | Organisation de la modération en place **avant la bêta** : personnes formées, astreinte, procédures (§11.6, Q-016) | PO |
-| C-11 | Budget mensuel validé, coûts humains compris (§18) | PO |
+| C-11 | Budgets validés (développement, bêta, exploitation, modération et support, variables), coûts humains compris (§18) | PO |
 | C-12 | Spécification fonctionnelle de la mise en relation guidée validée avant la phase 2 | PO |
+| C-13 | Accès Figma permettant la conception des écrans Web (Q-021), puis maquettes présentées au CTO et au PO | PO / Claude |
 
 ---
 
@@ -997,6 +1204,9 @@ Consultées le 15 décembre 2026, sauf mention contraire. « Partiel » signifie
 - [E1] Lignes directrices DSA sur la protection des mineurs — https://digital-strategy.ec.europa.eu/en/policies/dsa-guidelines (v0.2)
 - [E3] Règlement (UE) 2022/2065 (DSA) — https://eur-lex.europa.eu/eli/reg/2022/2065/oj (**non consulté** : à confirmer par le conseil juridique)
 - [E4] NCMEC CyberTipline — https://www.missingkids.org/gethelpnow/cybertipline (v0.2)
+
+**Figma**
+- [F1] Figma MCP server, Rate limits and access — https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/ (limites par siège et par plan ; remise à zéro et siège requis pour écrire : **non indiqués**)
 
 **Tarifs**
 - [P1] Supabase — https://supabase.com/pricing
