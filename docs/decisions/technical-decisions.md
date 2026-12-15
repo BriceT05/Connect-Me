@@ -2,9 +2,9 @@
 
 Chaque décision porte un numéro, une date, un statut et sa justification. Quand une décision change, on met à jour son statut (`remplacée par …`) au lieu de la supprimer.
 
-**Statuts** : `acceptée` (validée par le Product Owner) · `proposée` (en attente de validation CTO/PO) · `remplacée` · `abandonnée`
+**Statuts** : `acceptée` (validée par le Product Owner) · `proposée` (en attente de validation CTO/PO) · `reportée` (maintenue pour une phase ultérieure) · `remplacée` · `abandonnée`
 
-Dernière mise à jour : 15/12/2026, TAD v0.2.
+Dernière mise à jour : 15/12/2026, TAD v0.3 (Web First).
 
 ## Décisions acceptées
 
@@ -12,53 +12,71 @@ Dernière mise à jour : 15/12/2026, TAD v0.2.
 |---|---|---|---|
 | D-001 | 2026-12-15 | Le projet démarre de zéro : aucun code existant à reprendre | Confirmé par le Product Owner |
 | D-002 | 2026-12-15 | GitHub (`BriceT05/Connect-Me`, branche `main`) est la source de vérité. Chaque mission se termine par un rapport dans `docs/reports/`, la mise à jour des documents, un commit et un push vérifiés | Continuité du projet indépendamment des conversations |
-| D-003 | 2026-12-15 | Le fichier Figma est la référence visuelle officielle : on réutilise ses composants et on ne recrée pas ses écrans | Exigence produit |
+| D-003 | 2026-12-15 | Le fichier Figma est la référence visuelle officielle : on réutilise ses composants, on ne recrée pas ses écrans et on ne le modifie pas sans autorisation | Exigence produit |
 | D-004 | 2026-12-15 | Français et anglais obligatoires dès la V1, architecture ouverte à d'autres langues ; les conversations entre utilisateurs ne sont jamais traduites automatiquement | Exigence produit |
+| D-005 | 2026-12-15 | **Web First** : la V1 est une plateforme Web responsive (ordinateur, tablette, smartphone), PWA si pertinent ; administration Web ; Android et iOS reportés, sans reconstruction du backend | Décision stratégique du Product Owner (brief TAD v0.3) |
+| D-006 | 2026-12-15 | Aucun écran n'est développé sans maquette validée ; les écrans nécessaires à la phase 0 sont validés avant leur implémentation (définition au TAD §3.4) | Consigne du brief TAD v0.3 ; **le PO peut corriger cet enregistrement** |
+| D-007 | 2026-12-15 | Pas de mise en relation aléatoire ; le MVP comprend une mise en relation guidée et un consentement mutuel avant tout contact | Périmètre MVP fixé dans le brief TAD v0.3 ; **le PO peut corriger cet enregistrement** |
 
-## Propositions (en attente de validation)
+## Propositions
 
 Aucune de ces propositions n'est validée par le Product Owner.
 
-| N° | Depuis | Proposition | Référence TAD v0.2 | Évolution |
+| N° | Depuis | Proposition | Réf. TAD v0.3 | Statut |
 |---|---|---|---|---|
-| P-001 | v0.1 | TypeScript partout, monorepo Turborepo + pnpm | §5 | Inchangée |
-| P-002 | v0.1 | Mobile : Expo + Expo Router + Expo Services (ex-EAS) | §5 | Inchangée |
-| P-003 | v0.1 | Web et administration : deux applications Next.js ; admin avec MFA obligatoire | §5, §6.4 | Précisée (MFA) |
-| P-004 | v0.1 | API : NestJS en monolithe modulaire, Socket.IO + Redis | §5 | Inchangée |
-| P-005 | v0.1 | PostgreSQL Supabase (région UE) + Prisma, schéma `app` | §5, §9 | Précisée (schéma, rôles) |
-| P-006 | v0.1 | Audio/vidéo : LiveKit Cloud, projet en région UE | §7 | Précisée |
-| P-007 | v0.1 | Abonnements : RevenueCat (iOS/Android) + Stripe (Web), `entitlements` seule source de vérité | §5, §9 | Inchangée |
-| P-008 | v0.1 | i18n : fichiers ICU partagés ; i18next + `i18next-icu` (mobile, API), next-intl (Web, admin) ; `users.locale` + `locale_updated_at` | §10 | Précisée (plugin ICU obligatoire, conventions) |
-| P-009 | v0.1 | Hébergement : API sur Render (UE), Web et admin sur Vercel Pro | §5, §11 | Précisée |
-| P-010 | v0.2 | Supabase Auth est le seul fournisseur d'identité ; JWT ES256 vérifiés par NestJS via JWKS ; rôles applicatifs dans `users.role` ; nouvelles clés `sb_publishable_` / `sb_secret_` | §6 | Nouvelle |
-| P-011 | v0.2 | RLS activé et fermé pour `anon`/`authenticated` ; tables dans un schéma `app` non exposé ; API via le rôle `app_api` (sans DDL) ; migrations via `app_migrator` en CI | §6.5 | Nouvelle |
-| P-012 | v0.2 | Aucun enregistrement audio ou vidéo ; seules les métadonnées d'appel sont conservées, 12 mois | §7.6, §7.7 | Nouvelle |
-| P-013 | v0.2 | Modération automatique V1 avec Sightengine (texte, photos) ; floutage vidéo sur l'appareil plus tard | §8.3, §8.5 | Nouvelle (remplace l'idée d'analyse vidéo côté serveur de la v0.1) |
-| P-014 | v0.2 | Vérification d'âge par estimation selfie avant tout contact (Didit ou Veriff), pièce d'identité en cas de doute ; aucun selfie ni document conservé | §8.1 | Nouvelle |
-| P-015 | v0.2 | **Scénario produit 2** : rencontres guidées par le profil, consentement mutuel, texte d'abord, appels sur demande acceptée ; suppression de « Next person » et de la vidéo immédiate | §3.4, §3.5 | Nouvelle, **arbitrage PO requis** (Q-009) |
-| P-016 | v0.2 | Jalon Apple : TestFlight en test externe (Beta App Review) à la fin de la phase 1, avant l'audio et la vidéo | §3.5, §12 | Nouvelle |
+| P-001 | v0.1 | TypeScript partout, monorepo Turborepo + pnpm | §5 | proposée |
+| P-002 | v0.1 | Mobile : Expo + Expo Router + Expo Services | §16 | **reportée** (phase 6, D-005) |
+| P-003 | v0.1 | Web et administration : deux applications Next.js ; admin avec MFA (`aal2`) | §5, §8 | proposée (renforcée : application principale) |
+| P-004 | v0.1 | API : NestJS, monolithe modulaire, Socket.IO + Redis, BullMQ | §7 | proposée |
+| P-005 | v0.1 | PostgreSQL Supabase (région UE) + Prisma, schéma `app` | §9, §10 | proposée |
+| P-006 | v0.1 | Audio/vidéo : LiveKit Cloud, projet en région UE | §13 | proposée, **phase 4** |
+| P-007 | v0.1 | Abonnements : Stripe sur le Web (phase 5) ; RevenueCat ajouté avec le mobile (phase 6) ; `entitlements` seule source de vérité | §5, §16 | proposée (adaptée au Web First) |
+| P-008 | v0.1 | i18n : fichiers ICU partagés ; next-intl (Web, admin) ; i18next + `i18next-icu` (API, futur mobile) | §14 | proposée |
+| P-009 | v0.1 | Hébergement : Web et admin sur Vercel Pro ; API, worker et Key Value sur Render (Francfort) | §15 | proposée |
+| P-010 | v0.2 | Supabase Auth seul fournisseur d'identité ; JWT ES256 vérifiés par l'API via JWKS ; API en Bearer sans cookie ; nouvelles clés `sb_publishable_` / `sb_secret_` | §8 | proposée |
+| P-011 | v0.2 | RLS fermé aux clients, rôle `app_api` avec `BYPASSRLS` | — | **remplacée par P-018** (revue CTO, point 1) |
+| P-012 | v0.2 | Aucun enregistrement audio ou vidéo ; métadonnées d'appel 12 mois | §13.5 | proposée (phase 4) |
+| P-013 | v0.2 | Modération automatique avec Sightengine (texte, photos) | §11 | proposée |
+| P-014 | v0.2 | Vérification d'âge par estimation selfie avant contact, pièce d'identité en cas de doute ; aucun selfie ni document conservé chez CONNECT-ME | §12 | proposée |
+| P-015 | v0.2 | Scénario 2 : texte d'abord, appels seulement sur demande acceptée ; positionnement amitié | §2.3, §17 | proposée ; le principe guidé et consenti est couvert par D-007 |
+| P-016 | v0.2 | Jalon TestFlight (Beta App Review) avant l'audio/vidéo mobile | §16, §17 | **reportée** (phase 6) |
+| P-017 | v0.3 | PWA : manifeste Next.js, service worker minimal (Web Push, hors ligne), aucune donnée privée en cache, aide à l'installation sur iOS | §6 | proposée |
+| P-018 | v0.3 | Défense en profondeur PostgreSQL : `app_api` sans `BYPASSRLS` et soumis à RLS via `app.user_id` fixé par transaction ; rôles `app_staff`, `app_worker`, `app_migrator` ; validation par spike en phase 0 | §9 | proposée (remplace P-011) |
+| P-019 | v0.3 | Jetons LiveKit : TTL 5 min, permissions explicites (`canPublishData: false`), identité propre à l'appel, émission unique, révocation ; fermeture d'appel idempotente | §13 | proposée (phase 4) |
+| P-020 | v0.3 | Preuves de signalement figées, chiffrées, accès affecté et journalisé, purge à durée définie, `legal_hold` | §11.5 | proposée |
+| P-021 | v0.3 | Organisation de la modération : rôles, priorités P0 à P3 avec délais, couverture 9 h–21 h 7 j/7, astreinte P0, escalade, lancement contrôlé | §11.6 | proposée |
+| P-022 | v0.3 | Exigences envers le prestataire d'âge (DPA, UE, suppression immédiate, sous-traitants, certifications) ; présélection Didit et Yoti | §12 | proposée |
+| P-023 | v0.3 | Cloudflare Turnstile sur l'inscription, la connexion et la réinitialisation | §8 | proposée |
+| P-024 | v0.3 | Déploiement Web : environnements dev, preview, staging, prod ; CI GitHub Actions ; mise en production manuelle ; migrations compatibles en avant | §15 | proposée |
 
 ## Questions ouvertes
 
-| N° | Question | Recommandation (v0.2) | Arbitrage |
+| N° | Question | Statut | Recommandation (v0.3) |
 |---|---|---|---|
-| Q-001 | Marchés cibles et région d'hébergement | UE : Supabase Paris (`eu-west-3`), LiveKit région UE | PO |
-| Q-002 | Langue de référence et de secours | Anglais en secours technique ; français à parité obligatoire | PO |
-| Q-003 | Niveau de vérification d'âge | Déclaration + estimation selfie avant tout contact | PO |
-| Q-004 | Conservation des messages de rencontre | 30 jours après fermeture, sauf signalement | PO |
-| Q-005 | Appels sur le Web | Oui, en phase 4 | PO |
-| Q-006 | Mise en relation aléatoire ou guidée | Guidée avec consentement mutuel ; **pas d'aléatoire, même en repli** (changement depuis la v0.1) | PO |
-| Q-007 | Prix localisés par pays | Oui | PO |
-| Q-008 | Maquettes manquantes | Les concevoir dans Figma avant les phases concernées | PO |
-| Q-009 | Scénario produit (1, 2 ou 3) | Scénario 2, avec la tonalité « amitié » du scénario 3 | PO |
-| Q-010 | Lancement iOS et Android ensemble, ou Android et Web d'abord si Apple refuse | Décider au jalon TestFlight | PO |
-| Q-011 | Conseil juridique (CGU, confidentialité, DSA, CSAM, AIPD) | À engager avant la fin de la phase 1 | PO |
-| Q-012 | Positionnement : amitié et échange, ou rencontre amoureuse | Amitié et échange | PO |
-| Q-013 | Budget et organisation de la modération humaine | Une personne formée dès la bêta ; 0,5 à 1 ETP vers 10 000 MAU | PO |
+| Q-001 | Région d'hébergement | ouverte, **bloquante phase 0** | UE : Supabase Paris ou Francfort, Render Francfort, LiveKit UE |
+| Q-002 | Langue de secours | ouverte | Anglais en secours, français à parité |
+| Q-003 | Niveau de vérification d'âge | ouverte | Déclaration + estimation selfie avant contact + pièce d'identité en cas de doute |
+| Q-004 | Conservation des messages de mise en relation | ouverte | 30 jours après fermeture, sauf signalement |
+| Q-005 | Appels sur le Web | résolue de fait par D-005 | Phase 4 |
+| Q-006 | Aléatoire ou guidé | **résolue par D-007** | Guidé |
+| Q-007 | Prix localisés | ouverte (phase 5) | Oui |
+| Q-008 | Maquettes manquantes | précisée par D-006 | Écrans Web listés au TAD §3.2 |
+| Q-009 | Scénario produit | partiellement résolue par D-007 | Reste Q-012 et P-015 |
+| Q-010 | iOS et Android ensemble | **remplacée** par D-005 et Q-015 | — |
+| Q-011 | Conseil juridique | ouverte, avant la phase 1 | À engager |
+| Q-012 | Amitié ou rencontre amoureuse | ouverte | Amitié et échange |
+| Q-013 | Budget de modération humaine | ouverte | TAD §18.4 |
+| Q-014 | Prestataire de vérification d'âge | ouverte | Didit ou Yoti après DPA et devis |
+| Q-015 | Date de lancement du mobile | ouverte | Décider après 3 mois d'exploitation du Web |
+| Q-016 | Couverture de modération, délais, astreinte, mode de lancement | ouverte | 9 h–21 h 7 j/7, astreinte P0, lancement contrôlé |
+| Q-017 | Premium au lancement ou en phase 5 | ouverte | Phase 5 |
+| Q-018 | PITR (100 $/mois) au lancement | ouverte | Oui au lancement public |
+| Q-019 | Durées de conservation des preuves | ouverte | Valider avec le conseil juridique |
 
 ## Historique
 
 | Date | Changement |
 |---|---|
 | 2026-12-15 | Création du journal (TAD v0.1) : D-001 à D-004, P-001 à P-009, Q-001 à Q-008 |
-| 2026-12-15 | TAD v0.2 : P-003, P-005, P-006, P-008 et P-009 précisées ; P-010 à P-016 ajoutées ; recommandation de Q-006 modifiée (plus d'aléatoire en repli) ; Q-009 à Q-013 ajoutées |
+| 2026-12-15 | TAD v0.2 : P-003, P-005, P-006, P-008, P-009 précisées ; P-010 à P-016 ajoutées ; Q-006 modifiée ; Q-009 à Q-013 ajoutées |
+| 2026-12-15 | TAD v0.3 (Web First) : D-005 acceptée ; D-006 et D-007 enregistrées d'après le brief du PO ; P-002 et P-016 reportées ; P-007 adaptée ; P-011 remplacée par P-018 ; P-017 à P-024 ajoutées ; Q-005, Q-006 résolues, Q-010 remplacée ; Q-014 à Q-019 ajoutées |
