@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CONNECT-ME — Architecture technique</title>
+<meta name="claude:search" content="Document d'architecture technique (TAD) de CONNECT-ME, application de rencontres par texte, audio et vidéo. Il présente la stack recommandée, l'organisation du monorepo, le backend, le modèle de données, le multilinguisme français/anglais, les coûts, les risques et les phases de développement. Mise en page sombre avec accent violet, schéma d'architecture en ouverture.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0c16);--card:light-dark(#f3f2fa,#131627);--line:light-dark(#dedbee,#232842);--ink:light-dark(#121427,#eceefb);--mute:light-dark(#5a5e78,#9aa0bd);--acc:light-dark(#5b3df5,#8b74ff);--danger:light-dark(#b3285a,#e0577f);--hero:#0a0c16}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll,.tw{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+a{color:var(--acc)}
+header{background:var(--hero);color:#eceefb}
+.hw{max-width:1240px;margin:0 auto;padding:48px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:40px;align-items:center}
+@media(max-width:860px){.hw{grid-template-columns:minmax(0,1fr)}}
+.brand{display:flex;gap:10px;align-items:center;font-weight:800;letter-spacing:.02em}
+.logo{width:34px;height:34px;border-radius:10px;background:#5b3df5;display:grid;place-items:center;font-weight:800}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:18px 0 14px;font-weight:800}
+.lead{color:#b9bedb;font-size:17px;max-width:60ch;margin:0 0 18px}
+.meta{color:#8f95b5;font-size:14px}
+.pill{display:inline-block;background:#1c2140;color:#c9c1ff;border:1px solid #2e3561;border-radius:99px;padding:3px 12px;font-size:13px;margin:0 6px 6px 0}
+svg text{font-family:Inter,system-ui,sans-serif}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;max-width:1240px;margin:0 auto;padding:8px 16px;white-space:nowrap}
+nav a{color:var(--mute);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:8px}
+nav a:hover,nav a:focus-visible{color:var(--ink);background:var(--card)}
+@media(max-width:900px){nav{position:static}}
+main{max-width:1000px;margin:0 auto;padding:12px 20px 80px}
+section{padding-top:28px}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:20px 0 14px;font-weight:800}
+h3{font-size:19px;margin:26px 0 8px}
+p,li{max-width:75ch}
+strong{font-weight:600}
+section:first-child{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 24px 18px;margin-top:28px}
+blockquote{margin:16px 0;padding:12px 18px;border-left:3px solid var(--danger);background:var(--card);border-radius:0 10px 10px 0}
+blockquote p{margin:0}
+hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+pre{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;font:13px/1.45 ui-monospace,Consolas,monospace}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+th{text-align:start;font-weight:600;color:var(--mute);font-size:13px;border-bottom:2px solid var(--line);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top}
+td code,li code,p code{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:0 4px;font-size:.88em}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;text-align:center;padding:24px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+ <div class="hw">
+  <div>
+   <div class="brand"><span class="logo">C</span>CONNECT-ME</div>
+   <h1>Document d'architecture technique</h1>
+   <p class="lead">Architecture de l'application CONNECT-ME : risques de publication sur les stores, stack TypeScript (Expo, Next.js, NestJS), sécurité, audio et vidéo, modération, données, multilinguisme FR/EN, budget et phases.</p>
+   <div><span class="pill">Version {{VERSION}}</span><span class="pill">{{DATE}}</span><span class="pill">{{STATUS}}</span></div>
+  </div>
+  <svg viewBox="0 0 560 360" role="img" aria-label="Schéma : les applications mobile, Web et admin appellent l'API NestJS, qui s'appuie sur Supabase, Redis et les services externes">
+   <g font-size="13" fill="#eceefb">
+    <g fill="#151a33" stroke="#2e3561">
+     <rect x="10" y="10" width="170" height="64" rx="12"/><rect x="195" y="10" width="170" height="64" rx="12"/><rect x="380" y="10" width="170" height="64" rx="12"/>
+    </g>
+    <text x="95" y="38" text-anchor="middle" font-weight="600">Mobile · Expo</text><text x="95" y="58" text-anchor="middle" fill="#9aa0bd" font-size="12">iOS · Android</text>
+    <text x="280" y="38" text-anchor="middle" font-weight="600">Web · Next.js</text><text x="280" y="58" text-anchor="middle" fill="#9aa0bd" font-size="12">responsive, /fr /en</text>
+    <text x="465" y="38" text-anchor="middle" font-weight="600">Admin · Next.js</text><text x="465" y="58" text-anchor="middle" fill="#9aa0bd" font-size="12">modération</text>
+    <g stroke="#5b4fc4" stroke-width="2"><path d="M95 74v36M280 74v36M465 74v36M95 110h370M280 110v18"/></g>
+    <text x="280" y="102" text-anchor="middle" fill="#9aa0bd" font-size="11">HTTPS + WebSocket</text>
+    <rect x="130" y="128" width="300" height="80" rx="14" fill="#5b3df5"/>
+    <text x="280" y="160" text-anchor="middle" font-weight="800" font-size="16" fill="#fff">API NestJS</text>
+    <text x="280" y="182" text-anchor="middle" font-size="12" fill="#e4dfff">matchmaking · temps réel · messagerie · appels</text>
+    <text x="280" y="198" text-anchor="middle" font-size="12" fill="#e4dfff">paiements · notifications · modération · i18n</text>
+    <g stroke="#5b4fc4" stroke-width="2"><path d="M180 208v40M280 208v40M380 208v40"/></g>
+    <g fill="#151a33" stroke="#2e3561"><rect x="80" y="248" width="200" height="100" rx="12"/><rect x="290" y="248" width="80" height="100" rx="12"/><rect x="380" y="248" width="170" height="100" rx="12"/></g>
+    <text x="180" y="274" text-anchor="middle" font-weight="600">Supabase</text>
+    <text x="180" y="296" text-anchor="middle" fill="#9aa0bd" font-size="12">PostgreSQL · Auth</text><text x="180" y="314" text-anchor="middle" fill="#9aa0bd" font-size="12">Storage</text>
+    <text x="330" y="274" text-anchor="middle" font-weight="600">Redis</text>
+    <text x="330" y="296" text-anchor="middle" fill="#9aa0bd" font-size="11">files</text><text x="330" y="312" text-anchor="middle" fill="#9aa0bd" font-size="11">présence</text>
+    <text x="465" y="274" text-anchor="middle" font-weight="600">Externes</text>
+    <text x="465" y="294" text-anchor="middle" fill="#9aa0bd" font-size="12">LiveKit (audio/vidéo)</text><text x="465" y="310" text-anchor="middle" fill="#9aa0bd" font-size="12">RevenueCat · Stripe</text><text x="465" y="326" text-anchor="middle" fill="#9aa0bd" font-size="12">Push · E-mails · Modération</text>
+    <g fill="#e0577f"><circle cx="20" cy="300" r="5"/></g><text x="32" y="304" font-size="11" fill="#e0577f">FR</text><text x="32" y="322" font-size="11" fill="#c9c1ff">EN</text><circle cx="20" cy="318" r="5" fill="#8b74ff"/>
+   </g>
+  </svg>
+ </div>
+</header>
+<nav><div class="scroll"><!--NAV--></div></nav>
+<main><!--BODY--></main>
+<footer>CONNECT-ME · TAD v{{VERSION}} · Source : docs/architecture/TAD-connect-me.md du dépôt</footer>
+</body>
+</html>
