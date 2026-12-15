@@ -1,0 +1,47 @@
+# Dépendances
+node_modules/
+.pnpm-store/
+
+# Builds et caches
+dist/
+build/
+out/
+.next/
+.turbo/
+.expo/
+.vercel/
+coverage/
+*.tsbuildinfo
+
+# Mobile natif généré
+ios/Pods/
+android/.gradle/
+*.apk
+*.aab
+*.ipa
+
+# Secrets — ne jamais versionner
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p8
+*.p12
+*.jks
+*.keystore
+google-services.json
+GoogleService-Info.plist
+service-account*.json
+
+# Système et éditeurs
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Fichiers temporaires
+tmp/
+*.tmp
